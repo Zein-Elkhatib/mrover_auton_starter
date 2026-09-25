@@ -13,12 +13,29 @@
 #include <opencv2/core/types.hpp>
 #include <opencv2/highgui.hpp>
 #include <opencv2/imgproc.hpp>
-
+//why all the character pointers? its because theyre all command line parameters 
 auto main(int argc, char** argv) -> int {
+    //on the documentation it uses "talker as a third parameter in ros::init, why the difference?"
+    //actually i think this is because on the documentation its pulled from the ros library versus here we pull it from
+    //the rclcpp, in the ros library it seems like we have to initialize and name the node together, in 
+    //rlcpp we dont??
     rclcpp::init(argc, argv);
 
     // "spin" blocks until our node dies
+    //what is spinning and why do we do it?
+    //so spin() is what allows the ros node to keep running and checking for events on subsribed topics and service calls
+    //so why are we spinning a shared pointer, i think this means that mrover_autonomy_starter is the kind of like the group of the nodes we want to put perception in and that mrover_autonomy_starter::Perception means that the Perception node will share the same space in memory as every other node included in mrover_autonomy_starter
+    //make_shared makes a shared pointer
+    //a shared pointer is??
+    //a smart pointer that enables multiple pointers to share ownership of the same object in the heap
+    //yes but the pointer itself is stored on the stack so that way when the program is running outside of the scope of the object it will basically deallocate all of the memory, this means you dont got to manually deallocate it
+    //so whats a smart pointer?
+    // its just a pointer that will deallocate itself when the program goes out of scope
+    //imagine a robot that unlpugs itself after each task to save energy
+
+    //so we "spinning" a shared pointer between mrover_autonomy_starter and the perception node?
     rclcpp::spin(std::make_shared<mrover_autonomy_starter::Perception>());
+    //just terminates all communication so like all publishers and subscribers
     rclcpp::shutdown();
 
     return EXIT_SUCCESS;
@@ -36,8 +53,7 @@ namespace mrover_autonomy_starter {
 
         // Create a publisher for our tag topic
         // See: http://wiki.ros.org/ROS/Tutorials/WritingPublisherSubscriber%28c%2B%2B%29
-        // TODO: uncomment me!
-        // mTagPublisher = create_publisher<msg::StarterProjectTag>("tag", 1);
+        mTagPublisher = create_publisher<msg::StarterProjectTag>("tag", 1);
 
         // Store the 50 valid 4x4 IDs (0-49) in a class cv::Ptr variable, extending the lifetime of the dictionary beyond this constructor 
         // and lets detectMarkers() reuse it every frame without copying it.
