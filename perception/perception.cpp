@@ -11,7 +11,7 @@
 #include <opencv2/core.hpp>
 #include <opencv2/core/mat.hpp>
 #include <opencv2/core/types.hpp>
-#include <opencv2/highgui.hpp>
+#include <opencv2f/highgui.hpp>
 #include <opencv2/imgproc.hpp>
 //why all the character pointers? its because theyre all command line parameters 
 auto main(int argc, char** argv) -> int {
@@ -71,6 +71,12 @@ namespace mrover_autonomy_starter {
         cv::cvtColor(imageBGRA, image, cv::COLOR_BGRA2BGR);
 
         // TODO: implement me! Read the wiki and the function header in perception.hpp for more hints.
+        std::vector<int> mTagIds;
+        std::vector<std::vector<cv::Point2f>> mTagCorners, rejectedCandidates;
+        cv::Ptr<cv::aruco::DetectorParameters> parameters = cv::aruco::DetectorParameters::create();
+        cv::Ptr<cv::aruco::Dictionary> dictionary = mrover_autonomy_starter::mTagDictionary;
+        cv::aruco::detectMarkers(image, dictionary, mTagCorners, mTagIds, parameters, rejectedCandidates);
+        
         (void)this;
     }
 
