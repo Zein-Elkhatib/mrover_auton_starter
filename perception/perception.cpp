@@ -71,12 +71,11 @@ namespace mrover_autonomy_starter {
         cv::cvtColor(imageBGRA, image, cv::COLOR_BGRA2BGR);
 
         // TODO: implement me! Read the wiki and the function header in perception.hpp for more hints.
-        std::vector<int> mTagIds;
-        std::vector<std::vector<cv::Point2f>> mTagCorners, rejectedCandidates;
-        cv::Ptr<cv::aruco::DetectorParameters> parameters = cv::aruco::DetectorParameters::create();
-        cv::Ptr<cv::aruco::Dictionary> dictionary = mrover_autonomy_starter::mTagDictionary;
-        cv::aruco::detectMarkers(image, dictionary, mTagCorners, mTagIds, parameters, rejectedCandidates);
-        
+        findTagsInImage(image);
+        msg::StarterProjectTag selectedTag = selectTag(mTags);
+
+        publishTag(selectedTag);
+
         (void)this;
     }
 
@@ -88,7 +87,22 @@ namespace mrover_autonomy_starter {
         mTags.clear(); // Clear old tags in output vector, since mTags persists across each imageCallback() call as a class variable.
 
         // TODO: implement me! Read the wiki and the function header in perception.hpp for more hints.
-        (void)image;
+        cv::aruco::detectMarkers(image, mTagDictionary, mTagCorners, mTagIds);
+        for (size_t i = 0; i < mTagIds.size(); ++i){
+
+            msg::StarterProjectTag tagMsg;
+
+            tagMsg.tag_id = mTagIds[i];
+
+            auto [cx, cy]= getCenterFromTagCorners(mTagCorners[i]);
+            tagMsg.x_tag_center_pixel = cx;
+            tagMsg.y_tag_center_pixel = cy;
+
+            tagMsg.closeness_metric= getClosenessMetricFromTagCorners(image, mTagCorners[i]);
+
+            mTags.push_back(tagMsg);
+
+        }
     }
 
     auto Perception::selectTag(std::vector<msg::StarterProjectTag> const& tags) -> msg::StarterProjectTag { // NOLINT(*-convert-member-functions-to-static)
