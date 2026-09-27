@@ -11,7 +11,6 @@
 #include <opencv2/core.hpp>
 #include <opencv2/core/mat.hpp>
 #include <opencv2/core/types.hpp>
-#include <opencv2f/highgui.hpp>
 #include <opencv2/imgproc.hpp>
 //why all the character pointers? its because theyre all command line parameters 
 auto main(int argc, char** argv) -> int {
@@ -164,8 +163,8 @@ namespace mrover_autonomy_starter {
 
          }
     float count = static_cast<float>(tagCorners.size());
-    return {sumX/ count , sumY /count}
+    return {sumX/ count , sumY /count};
 }
 
 
-} // namespace mrover_autonomy_starter
+} //namespace mrover_autonomy_starter
