@@ -123,8 +123,7 @@ namespace mrover_autonomy_starter {
     }
 
     auto Perception::publishTag(msg::StarterProjectTag const& tag) -> void {
-        // TODO: implement me! Read the wiki and the function header in perception.hpp for more hints.
-        (void)tag;
+        mTagPublisher->publish(tag);
     }
 
     auto Perception::getClosenessMetricFromTagCorners(cv::Mat const& image, std::vector<cv::Point2f> const& tagCorners) -> float { // NOLINT(*-convert-member-functions-to-static)
