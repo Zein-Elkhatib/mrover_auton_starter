@@ -76,7 +76,6 @@ namespace mrover_autonomy_starter {
 
         publishTag(selectedTag);
 
-        (void)this;
     }
 
     auto Perception::findTagsInImage(cv::Mat const& image) -> void { // NOLINT(*-convert-member-functions-to-static)
@@ -106,13 +105,21 @@ namespace mrover_autonomy_starter {
     }
 
     auto Perception::selectTag(std::vector<msg::StarterProjectTag> const& tags) -> msg::StarterProjectTag { // NOLINT(*-convert-member-functions-to-static)
-        // TODO: implement me! Read the wiki and the function header in perception.hpp for more hints.
-        // If there isn't a valid tag, you should return a "dummy" tag with ID -1.
-        (void)tags;
-
+    if  (tags.size() == 0){
         msg::StarterProjectTag noTag{};
         noTag.tag_id = -1;
         return noTag;
+    }   
+        // TODO: implement me! Read the wiki and the function header in perception.hpp for more hints.
+        // If there isn't a valid tag, you should return a "dummy" tag with ID -1.
+        msg::StarterProjectTag best= tags[0];
+
+        for(size_t i =1; i < tags.size(); i++){
+            if(tags[i].closeness_metric > best.closeness_metric){
+                best = tags[i];
+            }
+        }
+        return best;
     }
 
     auto Perception::publishTag(msg::StarterProjectTag const& tag) -> void {
