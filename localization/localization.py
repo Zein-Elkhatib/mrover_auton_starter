@@ -22,13 +22,14 @@ class Localization(Node):
     def __init__(self):
         super().__init__('localization')
         # create subscribers for GPS and IMU data, linking them to our callback functions
-        # TODO
-
+        self.create_subscription(NavSatFix, 'gps/fix',  self.gps_callback, 1)
+        self.create_subscription(Imu, 'imu/data_raw', self.imu_callback, 1)
         # create a transform broadcaster for publishing to the TF tree
         self.tf_broadcaster = tf2_ros.TransformBroadcaster(self)
 
         # initialize pose to all zeros
         self.pose = SE3()
+        self.origin = None
 
     def gps_callback(self, msg: NavSatFix):
         """
@@ -37,7 +38,22 @@ class Localization(Node):
         convert it to cartesian coordinates, store that value in `self.pose`, then publish
         that pose to the TF tree.
         """
-        # TODO
+        current_pos = np.array([msg.latitude, msg.longitude, 0])
+        if self.origin is None:
+           self.origin = current_pos
+           return
+
+        cartesian = self.spherical_to_cartesian(current_pos, self.origin)
+        self.pose.translation = cartesian
+
+        self.pose.publish_to_tf_tree(
+            tf_broadcaster=self.tf_broadcaster,
+            parent_frame='map'
+            child_frame ='base_link'
+            timestamp=msg.header.stamp
+        )
+
+        #
 
     def imu_callback(self, msg: Imu):
         """
@@ -45,7 +61,24 @@ class Localization(Node):
         on the /imu topic. It should read the orientation data from the given Imu message,
         store that value in `self.pose`, then publish that pose to the TF tree.
         """
-        # TODO
+        if len(msg.orientation_covariance) > 0 and msg.orientation_covariance[0] == -1.0:
+            self.get_logger().warn("imu message received but covariance is -1")
+            return
+        qx = msg.orientation.x
+        qy = msg.orientation.y
+        qz = msg.orientation.z
+        qw = msg.orientation.w
+
+        q = np.array([qx,qy,qz,qw])
+
+        self.pose.rotation = q
+
+        self.pose.publish_to_tf_tree(
+            tf_broadcaster=self.tf_broadcaster,
+            parent_frame='map',
+            child_frame = 'base_link',
+            timestamp = msg.header.stamp
+        )
         
     @staticmethod
     def spherical_to_cartesian(spherical_coord: np.ndarray, reference_coord: np.ndarray) -> np.ndarray:
@@ -59,8 +92,21 @@ class Localization(Node):
                                 given as a numpy array [latitude, longitude]
         :returns: the approximated cartesian coordinates in meters, given as a numpy array [x, y, z]
         """
-        # TODO
+        latitude, longitude = spherical_coord[0], spherical_coord[1]
+        latitude_o, longitude_o = reference_coord[0], reference_coord[1]
+        
+        latitude = np.radians(latitude)
+        longitude = np.radians(longitude)
+        latitude_o = np.radians(latitude_o)
+        longitude_o = np.radians(longitude_o)
 
+
+        radius_earth = 6371000
+        x = radius_earth*(longitude- longitude_o)*np.cos(latitude_o)
+        y= radius_earth*(latitude-latitude_o)
+        z = 0
+
+        return np.array([x ,y ,z])
 def main():
     # initialize the node
     rclpy.init()
