@@ -135,17 +135,37 @@ namespace mrover_autonomy_starter {
         //
         // HINT: A nearby tag generally occupies more pixels in the image. Consider using the both image and tag dimensions.
         // Read the function header in perception.hpp for more hints.
-        (void)image;
-        (void)tagCorners;
 
-        return 1.0F;
+        float imageArea = static_cast<float>(image.cols * image.rows);
+        if (imageArea <= 0.0F){
+            return 1.0F;
+        }
+        
+        float tagArea = static_cast<float>(cv::contourArea(tagCorners));
+        float ratio = tagArea /imageArea;
+        float metric = 1.0F - ratio;
+
+        return std::clamp(metric, 0.0F, 1.0F);
+        
     }  
 
     auto Perception::getCenterFromTagCorners(std::vector<cv::Point2f> const& tagCorners) -> std::pair<float, float> { // NOLINT(*-convert-member-functions-to-static)
         // TODO: implement me! Read the wiki and the function header in perception.hpp for more hints.
-        (void)tagCorners;
-
+    if (tagCorners.size()== 0){
         return {0.0F, 0.0F};
     }
+    float sumX = 0.0F;
+    float sumY = 0.0F;
+    
+    for(const auto& corner : tagCorners){
+
+            sumX += corner.x;
+            sumY += corner.y;
+
+         }
+    float count = static_cast<float>(tagCorners.size());
+    return {sumX/ count , sumY /count}
+}
+
 
 } // namespace mrover_autonomy_starter
