@@ -11,6 +11,7 @@
 #include <opencv2/core.hpp>
 #include <opencv2/core/mat.hpp>
 #include <opencv2/core/types.hpp>
+#include <opencv2/highgui.hpp>
 #include <opencv2/imgproc.hpp>
 //why all the character pointers? its because theyre all command line parameters 
 auto main(int argc, char** argv) -> int {
