@@ -48,8 +48,8 @@ class Localization(Node):
 
         self.pose.publish_to_tf_tree(
             tf_broadcaster=self.tf_broadcaster,
-            parent_frame='map'
-            child_frame ='base_link'
+            parent_frame='map',
+            child_frame ='base_link',
             timestamp=msg.header.stamp
         )
 
