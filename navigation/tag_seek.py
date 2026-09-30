@@ -48,25 +48,49 @@ class TagSeekState(State):
         pass
 
     def on_loop(self, context) -> State:
-        # TODO: Fetch the tag's location and properties 
         # (HINT: use get_fid_data() from context.env)
-
+        tag = context.env.get_fid_data()
         # TODO: Implement lost-tag behaviour. If a valid tag is not found (None or -1), command the rover to spin in place to search for it. 
         # (HINT: Track the number of consecutive failed detections, if it exceeds TAG_FAILURE_TOLERANCE, halt the rover and transition to the FailState.)
+        if tag == -1:
+            self.cur_failed_detections +=1
+
+            if self.cur_failed_detections > TAG_FAILURE_TOLERANCE:
+                context.rover.send_drive_cmd(0.0,0.0)
+                return FailState()
+            
+            self.cur_failed_detections = 0
+            vel_cmd = Twist()
+            vel_cmd.angular.z = .5
+            vel_cmd.linear.x = 0.0
+            context.rover.send_drive_cmd(vel_cmd)
+
+            return self
+
+
 
         # TODO: Calculate the tag's horizontal error as a fraction of the total camera width.
         # (HINT: Use the tag's x-coordinate and the CAMERA_* constants defined above. Expected output: 0.0 is dead center, < 0.0 is left, and > 0.0 is right.)
-
-        # TODO: Create two boolean variables evaluating the rover's position:
+        horizontal_error = (tag.x_pixel / CAMERA_WIDTH_PIXELS) - .5
+         # TODO: Create two boolean variables evaluating the rover's position:
         # 1. Is the tag centered within our acceptable tolerance?
-        # 2. Is the rover close enough to the target?        
-
+        # 2. Is the rover close enough to the target? 
+        is_centered = abs(horizontal_error) <=CENTERING_TOLERANCE
+        is_close = tag.distance <= target_dist
         # TODO: Handle the success condition. If the tag is both centered and close enough, halt the rover and transition to the DoneState.
+
+        if is_centered and is_close:
+            context.rover.send_drive_cmd(0.0,0.0)
+            return DoneState() 
+ 
 
         # TODO: Construct a Twist command to define the rover's drive-to-tag behavior. 
         # (HINT: Think about the physical movement required: how should the distance and centering booleans influence forward speed versus rotational speed? 
         # If the rover needs to turn, how do you determine the direction? Use TURN_ANGULAR_SPEED and DRIVE_SPEED)
-
+        if not is_centered:
+            angular_z = -TURN_ANGULAR_SPEED if horizontal_error > 0 else TURN_ANGULAR_SPEED
+            linear_x = 0.0
         # TODO: Send the Twist command to rover
-
+        context.rover.send_drive_cmd(linear_x, angular_z)
         # TODO: Remain in the current state (TagSeekState)
+        return self

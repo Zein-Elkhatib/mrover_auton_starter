@@ -51,8 +51,8 @@ class Rover:
     ctx: Context
 
     def get_pose(self) -> Optional[SE3]:
-        SE3.from_tf_tree(self.ctx.tf_buffer, "map", "rover_base_link")
-        return
+        return SE3.from_tf_tree(self.ctx.tf_buffer, "map", "rover_base_link")
+
 
     def send_drive_command(self, twist: Twist):
         self.ctx.vel_cmd_publisher.publish(twist)
@@ -74,7 +74,7 @@ class Environment:
     fid_pos: Optional[StarterProjectTag]
 
     def receive_fid_data(self, message: StarterProjectTag):
-       self.fid_pos = messsage         
+       self.fid_pos = message         
         
 
     def get_fid_data(self) -> Optional[StarterProjectTag]:
