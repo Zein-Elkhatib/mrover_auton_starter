@@ -51,8 +51,14 @@ class Rover:
     ctx: Context
 
     def get_pose(self) -> Optional[SE3]:
-        return SE3.from_tf_tree(self.ctx.tf_buffer, "map", "rover_base_link")
-
+        try:
+            return SE3.from_tf_tree(self.ctx.tf_buffer, "map", "base_link")
+        except (
+            tf2_ros.LookupException,
+            tf2_ros.ConnectivityException,
+            tf2_ros.ExtrapolationException,
+        ):
+            return None
 
     def send_drive_command(self, twist: Twist):
         self.ctx.vel_cmd_publisher.publish(twist)

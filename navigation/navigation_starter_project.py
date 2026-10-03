@@ -33,23 +33,23 @@ class Navigation(Node):
 
         self.state_machine.add_transitions(
             DriveState(),
-            [DriveState(), ]
+            [DriveState(), TagSeekState() ]
         )
 
         # DoneState and its transitions
         self.state_machine.add_transitions(
             DoneState(),
-            [DoneState()],
+            [DoneState()]
         )
 
         # FailState and its transitions
         self.state_machine.add_transitions(
             FailState(),
-            [FailState()],
+            [FailState()]
         )
         self.state_machine.add_transitions(
             TagSeekState(),
-            [TagSeekState()]
+            [TagSeekState(), DoneState(), FailState()]
         )
 
         self.state_machine_server = StatePublisher(self, self.state_machine, "nav_structure", 1, "nav_state", 10)

@@ -71,26 +71,30 @@ class TagSeekState(State):
 
         # TODO: Calculate the tag's horizontal error as a fraction of the total camera width.
         # (HINT: Use the tag's x-coordinate and the CAMERA_* constants defined above. Expected output: 0.0 is dead center, < 0.0 is left, and > 0.0 is right.)
-        horizontal_error = (tag.x_pixel / CAMERA_WIDTH_PIXELS) - .5
+        horizontal_error = (tag.x_tag_center_pixel / CAMERA_WIDTH_PIXELS) - .5
          # TODO: Create two boolean variables evaluating the rover's position:
         # 1. Is the tag centered within our acceptable tolerance?
         # 2. Is the rover close enough to the target? 
         is_centered = abs(horizontal_error) <=CENTERING_TOLERANCE
-        is_close = tag.distance <= target_dist
+        is_close = tag.closeness_metric <= CLOSENESS_THRESHOLD
         # TODO: Handle the success condition. If the tag is both centered and close enough, halt the rover and transition to the DoneState.
 
         if is_centered and is_close:
-            context.rover.send_drive_cmd(0.0,0.0)
+            context.rover.send_drive_commandd(Twist())
             return DoneState() 
  
 
         # TODO: Construct a Twist command to define the rover's drive-to-tag behavior. 
         # (HINT: Think about the physical movement required: how should the distance and centering booleans influence forward speed versus rotational speed? 
         # If the rover needs to turn, how do you determine the direction? Use TURN_ANGULAR_SPEED and DRIVE_SPEED)
+        cmd_vel = Twist()
         if not is_centered:
-            angular_z = -TURN_ANGULAR_SPEED if horizontal_error > 0 else TURN_ANGULAR_SPEED
-            linear_x = 0.0
+            cmd_vel.angular.z = -TURN_ANGULAR_SPEED if horizontal_error > 0 else TURN_ANGULAR_SPEED
+            cmd_vel.linear.x = 0.0
+        else:
+            cmd_vel.linear.x = DRIVE_SPEED
+            cmd_vel.angular.z = 0.0
+
         # TODO: Send the Twist command to rover
-        context.rover.send_drive_cmd(linear_x, angular_z)
-        # TODO: Remain in the current state (TagSeekState)
+        context.rover.send_drive_command(cmd_vel)
         return self

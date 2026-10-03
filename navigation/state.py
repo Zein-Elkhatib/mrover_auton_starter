@@ -1,5 +1,5 @@
 from state_machine.state import State
-
+from context import Context
 class DoneState(State):
     def on_enter(self, context) -> None:
         pass

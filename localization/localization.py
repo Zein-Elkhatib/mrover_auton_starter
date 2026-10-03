@@ -6,7 +6,7 @@ import numpy as np
 # library for interacting with ROS and TF tree
 import rclpy
 from rclpy.node import Node
-import rclpy.time
+import rclpy.time 
 import tf2_ros
 
 # ROS message types we need to use
@@ -14,6 +14,7 @@ from sensor_msgs.msg import NavSatFix, Imu
 
 # SE3 library for handling poses and TF tree
 from util.SE3 import SE3
+from util.SO3 import SO3
 
 
 class Localization(Node):
@@ -38,19 +39,17 @@ class Localization(Node):
         convert it to cartesian coordinates, store that value in `self.pose`, then publish
         that pose to the TF tree.
         """
-        current_pos = np.array([msg.latitude, msg.longitude, 0])
-        if self.origin is None:
-           self.origin = current_pos
-           return
+        ref = np.array([38.4227303, -110.7847932])
+        current_pos = np.array([msg.latitude, msg.longitude])
+        cartesian = self.spherical_to_cartesian(current_pos, ref)
+        self.pose = SE3(cartesian, self.pose.rotation)
 
-        cartesian = self.spherical_to_cartesian(current_pos, self.origin)
-        self.pose.translation = cartesian
 
         self.pose.publish_to_tf_tree(
             tf_broadcaster=self.tf_broadcaster,
             parent_frame='map',
             child_frame ='base_link',
-            timestamp=msg.header.stamp
+            timestamp= self.get_clock().now()
         )
 
         #
@@ -71,13 +70,14 @@ class Localization(Node):
 
         q = np.array([qx,qy,qz,qw])
 
-        self.pose.rotation = q
+        self.pose = SE3.from_pos_quat(self.pose.position, q)
+    
 
         self.pose.publish_to_tf_tree(
             tf_broadcaster=self.tf_broadcaster,
             parent_frame='map',
             child_frame = 'base_link',
-            timestamp = msg.header.stamp
+            timestamp = self.get_clock().now()
         )
         
     @staticmethod
@@ -102,7 +102,7 @@ class Localization(Node):
 
 
         radius_earth = 6371000
-        x = radius_earth*(longitude- longitude_o)*np.cos(latitude_o)
+        x = radius_earth*(longitude - longitude_o)*np.cos(latitude_o)
         y= radius_earth*(latitude-latitude_o)
         z = 0
 
